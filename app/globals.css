@@ -1,0 +1,302 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #ffffff;
+  --foreground: #0a0a0a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+.price-up {
+  animation: priceUp 0.5s ease;
+}
+
+.price-down {
+  animation: priceDown 0.5s ease;
+}
+
+@keyframes priceUp {
+  0% { background-color: transparent; }
+  50% { background-color: rgba(16, 185, 129, 0.2); }
+  100% { background-color: transparent; }
+}
+
+@keyframes priceDown {
+  0% { background-color: transparent; }
+  50% { background-color: rgba(239, 68, 68, 0.2); }
+  100% { background-color: transparent; }
+}
+
+.price-flash-up {
+  animation: flashUp 0.5s ease;
+}
+
+.price-flash-down {
+  animation: flashDown 0.5s ease;
+}
+
+@keyframes flashUp {
+  0% { background-color: transparent; }
+  50% { background-color: rgba(34, 197, 94, 0.3); }
+  100% { background-color: transparent; }
+}
+
+@keyframes flashDown {
+  0% { background-color: transparent; }
+  50% { background-color: rgba(239, 68, 68, 0.3); }
+  100% { background-color: transparent; }
+}
+
+/* Number bounce animations */
+.animate-bounce-up {
+  animation: bounceUp 0.6s ease-out;
+}
+
+.animate-bounce-down {
+  animation: bounceDown 0.6s ease-out;
+}
+
+@keyframes bounceUp {
+  0% { 
+    transform: scale(1);
+    color: inherit;
+  }
+  25% {
+    transform: scale(1.15) translateY(-2px);
+    color: rgb(34, 197, 94);
+    font-weight: 900;
+  }
+  50% {
+    transform: scale(1.1) translateY(-1px);
+  }
+  100% { 
+    transform: scale(1);
+    color: inherit;
+  }
+}
+
+@keyframes bounceDown {
+  0% { 
+    transform: scale(1);
+    color: inherit;
+  }
+  25% {
+    transform: scale(1.15) translateY(2px);
+    color: rgb(239, 68, 68);
+    font-weight: 900;
+  }
+  50% {
+    transform: scale(1.1) translateY(1px);
+  }
+  100% { 
+    transform: scale(1);
+    color: inherit;
+  }
+}
+
+/* Pulse glow animations for price changes */
+.animate-bounce-up {
+  animation: bounceUp 0.6s ease-out;
+}
+
+.animate-bounce-down {
+  animation: bounceDown 0.6s ease-out;
+}
+
+/* Individual number glow effects - only for the number itself */
+.number-glow-up {
+  animation: numberGlowGreen 0.8s ease-out;
+}
+
+.number-glow-down {
+  animation: numberGlowRed 0.8s ease-out;
+}
+
+@keyframes numberGlowGreen {
+  0% { 
+    box-shadow: 0 0 0 rgba(34, 197, 94, 0);
+    background-color: transparent;
+  }
+  50% { 
+    box-shadow: 0 0 12px rgba(34, 197, 94, 0.8), inset 0 0 8px rgba(34, 197, 94, 0.3);
+    background-color: rgba(34, 197, 94, 0.15);
+  }
+  100% { 
+    box-shadow: 0 0 0 rgba(34, 197, 94, 0);
+    background-color: transparent;
+  }
+}
+
+@keyframes numberGlowRed {
+  0% { 
+    box-shadow: 0 0 0 rgba(239, 68, 68, 0);
+    background-color: transparent;
+  }
+  50% { 
+    box-shadow: 0 0 12px rgba(239, 68, 68, 0.8), inset 0 0 8px rgba(239, 68, 68, 0.3);
+    background-color: rgba(239, 68, 68, 0.15);
+  }
+  100% { 
+    box-shadow: 0 0 0 rgba(239, 68, 68, 0);
+    background-color: transparent;
+  }
+}
+
+@keyframes glowGreen {
+  0% { 
+    box-shadow: 0 0 0 rgba(34, 197, 94, 0);
+    background-color: transparent;
+  }
+  50% { 
+    box-shadow: 0 0 15px rgba(34, 197, 94, 0.6);
+    background-color: rgba(34, 197, 94, 0.2);
+  }
+  100% { 
+    box-shadow: 0 0 0 rgba(34, 197, 94, 0);
+    background-color: transparent;
+  }
+}
+
+@keyframes glowRed {
+  0% { 
+    box-shadow: 0 0 0 rgba(239, 68, 68, 0);
+    background-color: transparent;
+  }
+  50% { 
+    box-shadow: 0 0 15px rgba(239, 68, 68, 0.6);
+    background-color: rgba(239, 68, 68, 0.2);
+  }
+  100% { 
+    box-shadow: 0 0 0 rgba(239, 68, 68, 0);
+    background-color: transparent;
+  }
+}
+
+/* Number flip animation for dramatic changes */
+@keyframes numberFlipUp {
+  0% { 
+    transform: rotateX(0deg);
+    opacity: 1;
+  }
+  50% {
+    transform: rotateX(90deg);
+    opacity: 0.3;
+  }
+  100% { 
+    transform: rotateX(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes numberFlipDown {
+  0% { 
+    transform: rotateX(0deg);
+    opacity: 1;
+  }
+  50% {
+    transform: rotateX(-90deg);
+    opacity: 0.3;
+  }
+  100% { 
+    transform: rotateX(0deg);
+    opacity: 1;
+  }
+}
+
+/* Pulsing effect for ceiling and floor prices */
+@keyframes pulseCeiling {
+  0%, 100% { 
+    box-shadow: 0 0 0 rgba(147, 51, 234, 0);
+  }
+  50% { 
+    box-shadow: 0 0 20px rgba(147, 51, 234, 0.5);
+  }
+}
+
+@keyframes pulseFloor {
+  0%, 100% { 
+    box-shadow: 0 0 0 rgba(6, 182, 212, 0);
+  }
+  50% { 
+    box-shadow: 0 0 20px rgba(6, 182, 212, 0.5);
+  }
+}
+
+.ceiling-pulse {
+  animation: pulseCeiling 2s ease-in-out infinite;
+}
+
+.floor-pulse {
+  animation: pulseFloor 2s ease-in-out infinite;
+}
+
+/* Shake animation for dramatic price changes */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-2px); }
+  20%, 40%, 60%, 80% { transform: translateX(2px); }
+}
+
+.animate-shake {
+  animation: shake 0.5s ease-in-out;
+}
+
+.stock-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+  transition: all 0.3s ease;
+}
+
+.dark .stock-card:hover {
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: #1f2937;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #888;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #555;
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: #4b5563;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #6b7280;
+}
