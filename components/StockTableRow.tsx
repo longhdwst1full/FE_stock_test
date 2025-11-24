@@ -4,23 +4,34 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { TrendingUp, TrendingDown, Minus, Pin } from "lucide-react";
 
+/*
+  StockTableRow.tsx
+  - Component để render 1 hàng trong bảng chứng khoán (bảng chuyên nghiệp)
+  - File này chứa nhiều hiệu ứng nhỏ (animation) để chỉ highlight chính xác ô số thay đổi,
+    kèm theo logic ghim (pin), format số và các helper màu.
+  - Comment bên dưới giải thích từng phần (props, state, effects, helpers, JSX)
+*/
+
+// ----- Interfaces / Props -----
 interface Stock {
   id: string;
   symbol: string;
   name: string;
   currentPrice: number;
-  change: number;
+  change: number; // chênh lệch so với previousClose
   changePercent: number;
   volume: number;
   openPrice: number;
   highPrice: number;
   lowPrice: number;
-  previousClose: number;
+  previousClose: number; // giá tham chiếu (reference)
   sector: string;
 }
 
 interface StockTableRowProps {
+  // `stock` là object dữ liệu của 1 mã
   stock: Stock;
+  // `priceFlash` điều khiển highlight tạm thời (được set ở parent khi giá thay đổi)
   priceFlash: "up" | "down" | "none";
 }
 
@@ -28,13 +39,18 @@ export default function StockTableRow({
   stock,
   priceFlash,
 }: StockTableRowProps) {
+  // ----- Local UI state -----
+  // `isPinned`: quản lý trạng thái ghim mã (lưu vào localStorage)
   const [isPinned, setIsPinned] = useState(false);
+
+  // `prevPrice` dùng để so sánh giá cũ -> nếu currentPrice thay đổi sẽ phát animation riêng
   const [prevPrice, setPrevPrice] = useState(stock.currentPrice);
+  // `priceAnimation`: animation (bounce up/down) cho ô Giá khớp khi currentPrice thay đổi
   const [priceAnimation, setPriceAnimation] = useState<"up" | "down" | "none">(
     "none"
   );
 
-  // Track animations for different price fields
+  // Track previous values của các trường để biết khi nào cần nháy animation
   const [prevCeiling, setPrevCeiling] = useState(stock.previousClose * 1.07);
   const [prevFloor, setPrevFloor] = useState(stock.previousClose * 0.93);
   const [prevReference, setPrevReference] = useState(stock.previousClose);
@@ -42,6 +58,7 @@ export default function StockTableRow({
   const [prevLow, setPrevLow] = useState(stock.lowPrice);
   const [prevVolume, setPrevVolume] = useState(stock.volume);
 
+  // Các trạng thái animation cho từng ô (ceiling, floor, reference, high, low, volume)
   const [ceilingAnim, setCeilingAnim] = useState<"up" | "down" | "none">(
     "none"
   );
@@ -58,6 +75,8 @@ export default function StockTableRow({
     setIsPinned(pinnedStocks.includes(stock.symbol));
   }, [stock.symbol]);
 
+  // Ghi chú: effect trên chỉ chạy khi `stock.symbol` thay đổi, dùng để khởi tạo trạng thái ghim ban đầu
+
   useEffect(() => {
     if (stock.currentPrice !== prevPrice) {
       setPriceAnimation(stock.currentPrice > prevPrice ? "up" : "down");
@@ -65,6 +84,10 @@ export default function StockTableRow({
       setPrevPrice(stock.currentPrice);
     }
   }, [stock.currentPrice, prevPrice]);
+
+  // Ghi chú: effect này kích hoạt animation bounce cho ô Giá khớp
+  // - So sánh `prevPrice` để biết hướng tăng/giảm
+  // - Sau ~800ms reset animation
 
   // Track ceiling price changes
   useEffect(() => {
@@ -75,6 +98,8 @@ export default function StockTableRow({
       setPrevCeiling(ceiling);
     }
   }, [stock.previousClose, prevCeiling]);
+
+  // Ghi chú: Tương tự cho floor, reference, high, low, volume — mỗi effect so sánh giá trị cũ
 
   // Track floor price changes
   useEffect(() => {
@@ -139,6 +164,10 @@ export default function StockTableRow({
     }
   };
 
+  // Ghi chú togglePin:
+  // - Dùng localStorage để lưu danh sách mã được ghim (pinnedStocks)
+  // - preventDefault + stopPropagation để click vào nút ghim không kích hoạt `Link`/navigaton của hàng
+
   const isPositive = stock.change > 0;
   const isNegative = stock.change < 0;
   const isFloor = stock.currentPrice <= stock.previousClose * 0.93;
@@ -153,6 +182,10 @@ export default function StockTableRow({
     if (isNegative) return "text-red-600 dark:text-red-400";
     return "text-gray-900 dark:text-white";
   };
+
+  // Ghi chú getPriceColor():
+  // - Quy ước màu theo tiêu chuẩn: tím=trần, cyan=sàn, vàng=tham chiếu, xanh=tăng, đỏ=giảm
+  // - Hàm trả về chuỗi class Tailwind để áp dụng style cho ô giá
 
   const getBgColor = () => {
     if (isCeiling) return "border-l-4 border-purple-600";
@@ -190,6 +223,10 @@ export default function StockTableRow({
       maximumFractionDigits: 2,
     }).format(num);
   };
+
+  // Ghi chú định dạng số:
+  // - formatNumber: hiển thị 2 chữ số thập phân phù hợp cho giá (VND) trong demo
+  // - formatVolume: chuyển volume thành K/M để dễ đọc
 
   const formatVolume = (vol: number) => {
     if (vol >= 1000000) return `${(vol / 1000000).toFixed(2)}M`;

@@ -9,39 +9,61 @@ import stocksData from "@/data/stocks.json";
 import { Filter, LayoutGrid, List, TrendingUp } from "lucide-react";
 import { useEffect, useState } from "react";
 
+/*
+  app/page.tsx - Trang chủ (Home)
+  - Mục đích: hiển thị MarketOverview, MarketHeatmap, bảng giá (table/grid), OrderForm và tin tức nổi bật.
+  - Luồng dữ liệu: khởi tạo từ `data/stocks.json` rồi mô phỏng cập nhật realtime trên client bằng `useEffect`.
+  - Ghi chú: Các comment trong file này giải thích từng phần (state, useEffect, render).
+*/
 export default function Home() {
+  // State chính của trang
+  // `stocks`: dữ liệu các mã chứng khoán (nguồn truth cho table và heatmap)
   const [stocks, setStocks] = useState(stocksData.stocks);
+  // `news`: tin tức, dùng phần Tin nổi bật
   const [news, setNews] = useState(stocksData.news);
+  // `indices`: các chỉ số thị trường (VN-Index...)
   const [indices, setIndices] = useState(stocksData.marketIndices);
+
+  // UI state: lọc, sắp xếp, chế độ hiển thị
   const [selectedSector, setSelectedSector] = useState("all");
   const [sortBy, setSortBy] = useState<"changePercent" | "volume" | "name">(
     "changePercent"
   );
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const [viewMode, setViewMode] = useState<"table" | "grid">("table");
+
+  // `priceFlashes`: map symbol -> 'up'|'down' để chỉ highlight ô số thay đổi (không highlight cả hàng)
   const [priceFlashes, setPriceFlashes] = useState<
     Record<string, "up" | "down" | "none">
   >({});
+
+  // `selectedStock`: stock hiện đang được chọn (để prefill OrderForm)
+  // Lưu ý: nếu `stocks` rỗng thì `stocks[0]` là undefined -> kiểm tra trong OrderForm
   const [selectedStock, setSelectedStock] = useState(stocks[0]);
 
   // Realistic realtime price updates - like real trading floor
   useEffect(() => {
+    // Realtime simulation (client-only)
+    // - Tạo một số interval để mô phỏng tick nhỏ, biến động lớn và cập nhật indices
+    // - Lưu ý: chạy trên client, không chạy trên server-side render
     const intervals: NodeJS.Timeout[] = [];
 
-    // Fast continuous updates - 800-1200ms
+    // --- Fast continuous updates (những tick nhỏ, ~800-1500ms) ---
+    // Mục tiêu: cập nhật nhiều mã nhỏ lẻ tạo cảm giác sàn giao dịch 'sống'
     const fastInterval = setInterval(() => {
       setStocks((prevStocks) => {
         const newFlashes: Record<string, "up" | "down" | "none"> = {};
 
         const updatedStocks = prevStocks.map((stock) => {
-          // Only update 40-70% of stocks each tick
+          // Chỉ cập nhật 40-70% mã trong mỗi tick để giảm số lượng thay đổi đồng loạt
           if (Math.random() > 0.6) return stock;
 
-          // Different volatility based on price
-          let volatility = 0.3;
+          // Volatility tùy theo giá: cổ phiếu lớn thường ít biến động hơn
+          let volatility = 0.3; // phần trăm dùng để tính biên độ
           if (stock.currentPrice > 100000) volatility = 0.2;
           if (stock.currentPrice < 20000) volatility = 0.5;
 
+          // Tick size: 10 VND cho giá nhỏ, 50 VND cho giá lớn
           const tickSize = stock.currentPrice < 50000 ? 10 : 50;
           const maxTicks = Math.floor(
             (stock.currentPrice * volatility) / 100 / tickSize
@@ -49,19 +71,23 @@ export default function Home() {
           const randomTicks = Math.floor((Math.random() - 0.5) * 2 * maxTicks);
           const newPrice = stock.currentPrice + randomTicks * tickSize;
 
+          // Giới hạn giá theo trần/sàn (±7% từ previousClose)
           const ceiling = stock.previousClose * 1.07;
           const floor = stock.previousClose * 0.93;
           const boundedPrice = Math.max(floor, Math.min(ceiling, newPrice));
 
+          // Tính thay đổi và phần trăm
           const priceChange = boundedPrice - stock.previousClose;
           const percentChange = (priceChange / stock.previousClose) * 100;
 
+          // Đánh dấu direction để animation (chỉ ô số được highlight)
           if (boundedPrice > stock.currentPrice) {
             newFlashes[stock.symbol] = "up";
           } else if (boundedPrice < stock.currentPrice) {
             newFlashes[stock.symbol] = "down";
           }
 
+          // Cập nhật high/low intraday và volume giả lập
           const newHigh = Math.max(stock.highPrice, boundedPrice);
           const newLow = Math.min(stock.lowPrice, boundedPrice);
           const volumeIncrease = Math.floor(Math.random() * 50000) + 1000;
@@ -77,6 +103,7 @@ export default function Home() {
           };
         });
 
+        // Ánh xạ flash sẽ reset sau ~600ms để animation ngắn (glow sót lại)
         setPriceFlashes(newFlashes);
         setTimeout(() => setPriceFlashes({}), 600);
 
@@ -86,7 +113,8 @@ export default function Home() {
 
     intervals.push(fastInterval);
 
-    // Large movements every 3-5 seconds
+    // --- Periodic larger movements (every 3-5s) ---
+    // Mục tiêu: thỉnh thoảng có 1-3 mã bị đẩy giá mạnh hơn để tạo "spike" thị trường
     const largeInterval = setInterval(() => {
       setStocks((prevStocks) => {
         const newFlashes: Record<string, "up" | "down" | "none"> = {};
@@ -100,8 +128,10 @@ export default function Home() {
         const updatedStocks = prevStocks.map((stock, index) => {
           if (!stockIndices.has(index)) return stock;
 
+          // Biến động lớn hơn: vài phần trăm
           const largeChange = (Math.random() - 0.5) * 3;
           const newPrice = stock.currentPrice * (1 + largeChange / 100);
+
           const ceiling = stock.previousClose * 1.07;
           const floor = stock.previousClose * 0.93;
           const boundedPrice = Math.max(floor, Math.min(ceiling, newPrice));
@@ -139,11 +169,11 @@ export default function Home() {
 
     intervals.push(largeInterval);
 
-    // Update indices every 2-3 seconds
+    // --- Cập nhật các chỉ số thị trường (indices) mỗi 2-3s ---
     const indicesInterval = setInterval(() => {
       setIndices((prevIndices) =>
         prevIndices.map((index) => {
-          const randomChange = (Math.random() - 0.5) * 0.8;
+          const randomChange = (Math.random() - 0.5) * 0.8; // nhỏ
           const newValue = index.value * (1 + randomChange / 100);
           const change = newValue - (index.value - index.change);
           const percentChange = (change / (index.value - index.change)) * 100;
@@ -160,6 +190,7 @@ export default function Home() {
 
     intervals.push(indicesInterval);
 
+    // Cleanup: clear tất cả intervals khi component unmount
     return () => {
       intervals.forEach((interval) => clearInterval(interval));
     };
